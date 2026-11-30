@@ -1,33 +1,64 @@
-let todos = [
-  {
-    id: 1,
-    title: "Learn Express",
-    completed: false,
-  },
-  {
-    id: 2,
-    title: "Do homework",
-    completed: true,
-  },
-  {
-    id: 3,
-    title: "Learn React",
-    completed: false,
-  },
-];
+import Todo from "../models/Todos.js";
 
-export const getTodos = (req, res) => {
-  res.json(todos);
+export const getTodos = async (req, res) => {
+  try {
+    const todos = await Todo.find();
+
+    res.json(todos);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
-export const getTodoById = (req, res) => {
-  const id = Number(req.params.id);
+export const getTodoById = async (req, res) => {
+  try {
+    const todo = await Todo.findById(req.params.id);
 
-  const todo = todos.find((todo) => todo.id === id);
+    if (!todo) {
+      return res.status(404).json({ message: "Todo not found" });
+    }
 
-  if (!todo) {
-    return res.status(404).json({ message: "Todo not found" });
+    res.json(todo);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
+};
 
-  res.json(todo);
+export const createTodo = async (req, res) => {
+  try {
+    const { title } = req.body;
+
+    if (!title || !title.trim()) {
+      return res.status(400).json({ message: "Title is required" });
+    }
+
+    const todo = await Todo.create({
+      title,
+    });
+
+    res.status(201).json(todo);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const updateTodo = async (req, res) => {
+  try {
+    const todo = await Todo.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!todo) {
+      return res.status(404).json({ message: "Todo not found" });
+    }
+
+    res.json(todo);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };

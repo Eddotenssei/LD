@@ -39,7 +39,7 @@ export default function TodoDetailsScreen() {
   }
 
   const todo = todos?.find(
-    (item) => item.id === Number(id)
+    (item) => item._id === id
   );
 
   if (!todo) {
@@ -53,7 +53,9 @@ export default function TodoDetailsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.id}>TODO #{todo.id}</Text>
+        <Text style={styles.id}>
+          TODO #{todo._id}
+        </Text>
 
         <Text style={styles.title}>
           {todo.title}
@@ -77,10 +79,6 @@ export default function TodoDetailsScreen() {
             {todo.completed ? "Completed" : "Pending"}
           </Text>
         </View>
-
-        <Text style={styles.userId}>
-          User ID: {todo.userId}
-        </Text>
       </View>
     </SafeAreaView>
   );
@@ -127,10 +125,5 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 16,
     fontWeight: "bold",
-  },
-  userId: {
-    fontSize: 14,
-    color: "#64748B",
-    marginTop: 20,
   },
 });

@@ -52,21 +52,21 @@ export default function TodosScreen() {
       </Text>
 
       <FlatList
-        data={todos}
-        renderItem={({ item }) => (
-          <TodoItem
-            item={item}
-            onPress={() => {
-              router.push(`/todos/${item.id}`);
-            }}
-          />
-        )}
-        keyExtractor={(item) => item.id.toString()}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        refreshing={isFetching}
-        onRefresh={refetch}
-      />
+  data={todos}
+  renderItem={({ item }) => (
+    <TodoItem
+      item={item}
+      onPress={() => {
+        router.push(`/todos/${item._id}`);
+      }}
+    />
+  )}
+  keyExtractor={(item) => String(item._id)}
+  contentContainerStyle={styles.list}
+  showsVerticalScrollIndicator={false}
+  refreshing={isFetching}
+  onRefresh={refetch}
+/>
     </SafeAreaView>
   );
 }
