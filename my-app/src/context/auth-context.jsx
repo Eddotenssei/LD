@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     try {
-      const response = await fetch("http://192.168.100.11:3000/auth/login", {
+      const response = await fetch("http://192.168.1.5:3000/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

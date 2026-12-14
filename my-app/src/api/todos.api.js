@@ -1,6 +1,6 @@
 export const GetTodos = async () => {
   const response = await fetch(
-    `http://192.168.100.11:3000/todos`
+    `http://192.168.1.5:3000/todos`
   );
 
   if (!response.ok) {
@@ -12,7 +12,7 @@ export const GetTodos = async () => {
 
 export const GetTodo = async (id) => {
   const response = await fetch(
-    `http://192.168.100.11:3000/todos/${id}`
+    `http://192.168.1.5:3000/todos/${id}`
   );
 
   if (!response.ok) {
@@ -22,15 +22,15 @@ export const GetTodo = async (id) => {
   return response.json();
 };
 
-export const UpdateTodo = async ({ id, todo }) => {
+export const UpdateTodo = async (id, updatedData) => {
   const response = await fetch(
-    `http://192.168.100.11:3000/todos/${id}`,
+    `http://192.168.1.5:3000/todos/${id}`,
     {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(todo),
+      body: JSON.stringify(updatedData),
     }
   );
 

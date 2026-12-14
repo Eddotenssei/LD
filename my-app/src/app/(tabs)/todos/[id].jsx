@@ -1,20 +1,32 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
+
 import {
   SafeAreaView,
   Text,
   View,
   StyleSheet,
   ActivityIndicator,
+  TextInput,
+  TouchableOpacity,
 } from "react-native";
 
 import { useLocalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-import { GetTodos } from "../../../api/todos.api";
+import { GetTodos, UpdateTodo } from "../../../api/todos.api";
 
 export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams();
+
+  const queryClient = useQueryClient();
+
+  const [title, setTitle] = useState("");
+  const [completed, setCompleted] = useState(false);
 
   const {
     data: todos,
@@ -25,6 +37,39 @@ export default function TodoDetailsScreen() {
     queryKey: ["todos"],
     queryFn: GetTodos,
   });
+
+  const todo = todos?.find(
+    (item) => item._id === id
+  );
+
+  useEffect(() => {
+    if (todo) {
+      setTitle(todo.title);
+      setCompleted(todo.completed);
+    }
+  }, [todo]);
+
+  const updateMutation = useMutation({
+    mutationFn: (updatedData) =>
+      UpdateTodo(id, updatedData),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["todos"],
+      });
+    },
+  });
+
+  const handleUpdate = () => {
+    if (!title.trim()) {
+      return;
+    }
+
+    updateMutation.mutate({
+      title: title.trim(),
+      completed,
+    });
+  };
 
   if (isPending) {
     return (
@@ -37,10 +82,6 @@ export default function TodoDetailsScreen() {
   if (isError) {
     return <Text>Error: {error.message}</Text>;
   }
-
-  const todo = todos?.find(
-    (item) => item._id === id
-  );
 
   if (!todo) {
     return (
@@ -57,28 +98,68 @@ export default function TodoDetailsScreen() {
           TODO #{todo._id}
         </Text>
 
-        <Text style={styles.title}>
-          {todo.title}
+        <Text style={styles.label}>
+          Todo Title
         </Text>
 
-        <View style={styles.statusContainer}>
-          <Text style={styles.statusLabel}>
-            Status:
-          </Text>
+        <TextInput
+          style={styles.input}
+          value={title}
+          onChangeText={setTitle}
+          placeholder="Enter todo title"
+        />
 
+        <Text style={styles.label}>
+          Status
+        </Text>
+
+        <TouchableOpacity
+          style={[
+            styles.statusButton,
+            {
+              backgroundColor: completed
+                ? "#DCFCE7"
+                : "#FFEDD5",
+            },
+          ]}
+          onPress={() => setCompleted(!completed)}
+        >
           <Text
-            style={[
-              styles.status,
-              {
-                color: todo.completed
-                  ? "#16A34A"
-                  : "#EA580C",
-              },
-            ]}
+            style={{
+              color: completed ? "#16A34A" : "#EA580C",
+              fontWeight: "bold",
+              fontSize: 16,
+            }}
           >
-            {todo.completed ? "Completed" : "Pending"}
+            {completed ? "Completed" : "Pending"}
           </Text>
-        </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.updateButton}
+          onPress={handleUpdate}
+          disabled={updateMutation.isPending}
+        >
+          {updateMutation.isPending ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.updateButtonText}>
+              Save Changes
+            </Text>
+          )}
+        </TouchableOpacity>
+
+        {updateMutation.isSuccess && (
+          <Text style={styles.success}>
+            Todo updated successfully!
+          </Text>
+        )}
+
+        {updateMutation.isError && (
+          <Text style={styles.error}>
+            {updateMutation.error.message}
+          </Text>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -105,25 +186,48 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "bold",
     color: "#64748B",
-    marginBottom: 16,
+    marginBottom: 24,
   },
-  title: {
-    fontSize: 24,
+  label: {
+    fontSize: 15,
     fontWeight: "bold",
+    color: "#475569",
+    marginBottom: 10,
+  },
+  input: {
+    backgroundColor: "#F1F5F9",
+    padding: 14,
+    borderRadius: 10,
+    fontSize: 16,
     color: "#1E293B",
     marginBottom: 24,
   },
-  statusContainer: {
-    flexDirection: "row",
+  statusButton: {
+    padding: 14,
+    borderRadius: 10,
     alignItems: "center",
-    gap: 8,
+    marginBottom: 24,
   },
-  statusLabel: {
-    fontSize: 16,
-    color: "#64748B",
+  updateButton: {
+    backgroundColor: "#2563EB",
+    padding: 16,
+    borderRadius: 10,
+    alignItems: "center",
   },
-  status: {
+  updateButtonText: {
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  success: {
+    color: "#16A34A",
+    marginTop: 16,
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+  error: {
+    color: "#DC2626",
+    marginTop: 16,
+    textAlign: "center",
   },
 });
