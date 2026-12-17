@@ -9,6 +9,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [token, setToken] = useState(null);
 
   const login = async (email, password) => {
     try {
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
       }
 
       setIsAuthenticated(true);
+      setToken(data.token);
       return true;
     } catch (error) {
       console.log("Login error:", error);
@@ -39,6 +41,7 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     setIsAuthenticated(false);
+    setToken(null);
   };
 
   return (
@@ -47,6 +50,7 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         login,
         logout,
+        token
       }}
     >
       {children}

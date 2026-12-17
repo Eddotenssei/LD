@@ -1,4 +1,5 @@
 import express from "express";
+import { VerifyToken } from "../middlewares/verifyToken.js";
 
 
 import {
@@ -12,9 +13,9 @@ const router = express.Router();
 
 
 
-router.get("/", getTodos);
-router.put("/:id", updateTodo);
-router.get("/:id", getTodoById);
-router.post("/", createTodo);
+router.get("/", VerifyToken, getTodos);
+router.put("/:id", VerifyToken, updateTodo);
+router.get("/:id", VerifyToken, getTodoById);
+router.post("/", VerifyToken, createTodo);
 
 export default router;

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { useAuth } from "../../../context/auth-context";
 
 import {
   SafeAreaView,
@@ -16,6 +17,7 @@ import TodoItem from "../../../components/todo-item";
 export default function TodosScreen() {
   const router = useRouter();
   const [todos, setTodos] = useState([]);
+  const { token } = useAuth()
 
   const {
     data,
@@ -26,7 +28,7 @@ export default function TodosScreen() {
     refetch,
   } = useQuery({
     queryKey: ["todos"],
-    queryFn: GetTodos,
+    queryFn: () => GetTodos(token),
   });
 
   useEffect(() => {

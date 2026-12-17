@@ -1,42 +1,27 @@
-export const GetTodos = async () => {
-  const response = await fetch(
-    `http://192.168.1.5:3000/todos`
-  );
+import BaseInstance from "./base-instance";
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch todos: ${response.status}`);
-  }
+export const GetTodos = async (token) => {
+  const response = await BaseInstance.get("/todos", {
+    headers: {
+      Authorization: token,
+    },
+  });
 
-  return response.json();
+  return response.data;
 };
 
 export const GetTodo = async (id) => {
-  const response = await fetch(
-    `http://192.168.1.5:3000/todos/${id}`
-  );
+  const response = await BaseInstance.get(`/todos/${id}`);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch todo");
-  }
-
-  return response.json();
+  return response.data;
 };
 
-export const UpdateTodo = async (id, updatedData) => {
-  const response = await fetch(
-    `http://192.168.1.5:3000/todos/${id}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(updatedData),
-    }
-  );
+export const UpdateTodo = async (id, updatedData, token) => {
+  const response = await BaseInstance.put(`/todos/${id}`, updatedData, {
+    headers: {
+      "Authorization": token
+    },
+  });
 
-  if (!response.ok) {
-    throw new Error("Failed to update todo");
-  }
-
-  return response.json();
+  return response.data;
 };

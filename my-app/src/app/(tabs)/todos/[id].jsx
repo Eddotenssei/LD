@@ -1,6 +1,8 @@
 
 import React, { useEffect, useState } from "react";
 
+import { useAuth } from "../../../context/auth-context";
+
 import {
   SafeAreaView,
   Text,
@@ -22,6 +24,7 @@ import { GetTodos, UpdateTodo } from "../../../api/todos.api";
 
 export default function TodoDetailsScreen() {
   const { id } = useLocalSearchParams();
+  const { token } = useAuth();
 
   const queryClient = useQueryClient();
 
@@ -35,7 +38,7 @@ export default function TodoDetailsScreen() {
     error,
   } = useQuery({
     queryKey: ["todos"],
-    queryFn: GetTodos,
+    queryFn: () => GetTodos(token),
   });
 
   const todo = todos?.find(
@@ -51,7 +54,7 @@ export default function TodoDetailsScreen() {
 
   const updateMutation = useMutation({
     mutationFn: (updatedData) =>
-      UpdateTodo(id, updatedData),
+      UpdateTodo(id, updatedData, token),
 
     onSuccess: () => {
       queryClient.invalidateQueries({
