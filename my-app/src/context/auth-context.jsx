@@ -1,56 +1,78 @@
+import { createContext, useContext, useEffect, useState } from "react";
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-} from "react";
+import {
+  getStorageItem,
+  removeStorageItem,
+  setStorageItem,
+} from "../utils/asyncStorage.utils";
+
+import BaseInstance from "../api/base-instance";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadToken = async () => {
+      const storedToken = await getStorageItem("token");
+
+      if (storedToken) {
+        setToken(storedToken);
+        setIsAuthenticated(true);
+      }
+
+      setLoading(false);
+    };
+
+    loadToken();
+  }, []);
 
   const login = async (email, password) => {
     try {
-      const response = await fetch("http://192.168.1.5:3000/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+      const response = await BaseInstance.post("/auth/login", {
+        email,
+        password,
       });
 
-      const data = await response.json();
+      const receivedToken = response.data.token;
 
-      if (!response.ok) {
+      if (!receivedToken) {
         return false;
       }
 
+      await setStorageItem("token", receivedToken);
+
+      setToken(receivedToken);
       setIsAuthenticated(true);
-      setToken(data.token);
+
       return true;
     } catch (error) {
-      console.log("Login error:", error);
+      console.log("Login error:", error.response?.data || error.message);
       return false;
     }
   };
 
-  const logout = () => {
-    setIsAuthenticated(false);
+  const logout = async () => {
+    await removeStorageItem("token");
+
     setToken(null);
+    setIsAuthenticated(false);
   };
+
+  if (loading) {
+    return null;
+  }
 
   return (
     <AuthContext.Provider
       value={{
         isAuthenticated,
+        token,
         login,
         logout,
-        token
       }}
     >
       {children}
@@ -62,9 +84,7 @@ export function useAuth() {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside an AuthProvider"
-    );
+    throw new Error("useAuth must be used inside an AuthProvider");
   }
 
   return context;

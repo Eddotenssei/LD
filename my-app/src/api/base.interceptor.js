@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-import { getStorageItem } from '../../utils/asyncStorage.utils';
-import { BaseInstance } from './instance';
+import { getStorageItem } from "../utils/asyncStorage.utils.js";
+import BaseInstance from "./base-instance.js";
 
 export const BaseInterceptors = ({ children }) => {
   useEffect(() => {
