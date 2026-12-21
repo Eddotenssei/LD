@@ -3,6 +3,8 @@ import { Stack } from "expo-router";
 
 import { AuthProvider, useAuth } from "../context/auth-context";
 
+import { BaseInterceptors } from "../api/base.interceptor.js";
+
 const queryClient = new QueryClient();
 
 function RootNavigator() {
@@ -27,10 +29,12 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <RootNavigator />
-      </AuthProvider>
-    </QueryClientProvider>
+    <BaseInterceptors>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RootNavigator />
+        </AuthProvider>
+      </QueryClientProvider>
+    </BaseInterceptors>
   );
 }
